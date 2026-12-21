@@ -1,7 +1,18 @@
 /** Score labels and collection particles. */
+import { POWER_UPS } from './PowerUp.js'
 export class GameEffects {
   constructor(box) {
     this.box = box
+  }
+
+  showPowerUp(prize) {
+    const label = document.createElement('div')
+    label.className = 'score-float'
+    label.textContent = `${POWER_UPS[prize.type].label}!`
+    label.style.left = `${prize.x + prize.w / 2}px`
+    label.style.top = `${prize.y}px`
+    this.box.append(label)
+    label.addEventListener('animationend', () => label.remove(), { once: true })
   }
 
   showPrizeDrop(prize, points) {

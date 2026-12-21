@@ -95,7 +95,7 @@
   cursor: pointer;
 }
 .start-game-btn:hover:not(:disabled) { background: #8054b4; }
-.start-game-btn:focus-visible { outline: 3px solid #ffda62; outline-offset: 4px; }
+.start-game-btn:focus-visible { outline: none; }
 .start-game-btn:active:not(:disabled) {
   transform: translateY(3px);
   box-shadow: 0 1px 0 #39224f;

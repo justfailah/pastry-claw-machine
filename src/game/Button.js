@@ -11,8 +11,7 @@ export class Button {
     this.handlePointerDown = event => {
       if (this.isLocked) return
       this.el.setPointerCapture(event.pointerId)
-      this.isPressed = true
-      this.onPress?.()
+      this.press()
     }
 
     this.handleRelease = () => {
@@ -25,6 +24,17 @@ export class Button {
     ;['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type =>
       this.el.addEventListener(type, this.handleRelease),
     )
+  }
+
+  /** Shares the same actions between pointer and keyboard input. */
+  press() {
+    if (this.isLocked || this.isPressed) return
+    this.isPressed = true
+    this.onPress?.()
+  }
+
+  release() {
+    this.handleRelease()
   }
 
   activate() {

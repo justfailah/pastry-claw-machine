@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 80" shape-rendering="crispEdges">
+  <style>
+    .steam { animation: rise 1.4s steps(3, end) infinite; }
+    @keyframes rise { 50% { transform: translateY(-2px); opacity: .65; } }
+    @media (prefers-reduced-motion: reduce) { .steam { animation: none; } }
+  </style>
+  <!-- Original pixel illustration of a lunch box with rice, egg and greens. -->
+  <g fill="#39224f">
+    <path d="M10 18h76v4h4v4h4v40h-4v4h-4v4H10v-4H6v-4H2V26h4v-4h4z"/>
+  </g>
+  <path fill="#a66ad1" d="M10 22h76v4h4v38h-4v6H10v-6H6V26h4z"/>
+  <path fill="#e0a6f0" d="M10 22h76v4h4v30H6V26h4z"/>
+  <path fill="#7043a3" d="M10 26h76v32H10z"/>
+  <path fill="#fff1d7" d="M14 30h28v24H14z"/>
+  <path fill="#e5c4a8" d="M18 34h4v2h-4zm12-2h4v2h-4zm4 10h4v2h-4zm-14 6h4v2h-4zm8 4h4v2h-4z"/>
+  <path fill="#39224f" d="M22 38h3v3h-3zm10 0h3v3h-3zm-7 5h7v3h-7z"/>
+  <path fill="#ff9bb9" d="M17 42h4v2h-4zm19 0h4v2h-4z"/>
+  <path fill="#f6b849" d="M48 30h14v4h4v16h-4v4H48v-4h-4V34h4z"/>
+  <path fill="#fff1d7" d="M50 32h10v4h4v12h-4v4H50v-4h-4V36h4z"/>
+  <path fill="#ffb52e" d="M51 38h8v2h3v6h-3v4h-8v-4h-3v-6h3z"/>
+  <path fill="#5baf78" d="M72 32h8v4h4v6h-4v4h4v8H70v-8h4v-4h-4v-6h2z"/>
+  <path fill="#92d38a" d="M72 36h4v4h-4zm6 0h4v4h-4zm-6 12h4v4h-4z"/>
+  <path fill="#e56b69" d="M14 60h8v4h-8zm14 0h8v4h-8zm14 0h8v4h-8zm14 0h8v4h-8zm14 0h12v4H70z"/>
+  <g class="steam" fill="#d681d7">
+    <path d="M22 16v-4h4V8h-4V4h4v4h4v4h-4v4z"/>
+    <path d="M44 16v-4h4V8h-4V4h4v4h4v4h-4v4z"/>
+    <path d="M66 16v-4h4V8h-4V4h4v4h4v4h-4v4z"/>
+  </g>
+</svg>

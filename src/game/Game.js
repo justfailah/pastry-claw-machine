@@ -1,22 +1,28 @@
 /** Game session with its world objects and controls */
 import { Button } from './Button.js'
+import { KeyboardControls } from './KeyboardControls.js'
 import { Chilli } from './Chilli.js'
 import { Leaderboard } from './Leaderboard.js'
 import { GameEffects } from './GameEffects.js'
 import { GoldenPastry } from './GoldenPastry.js'
 import { ScoreManager } from './ScoreManager.js'
 import { Pastry } from './Pastry.js'
+import { PowerUp, POWER_UPS } from './PowerUp.js'
 import { PrizeUnbox } from './PrizeUnbox.js'
 import { randomInt, rectanglesOverlap } from './geometry.js'
 import { WorldObject } from './WorldObject.js'
 
 const MACHINE_BUFFER = { x: 36, y: 16 }
 const CORNER_BUFFER = 16
-const GAME_SECONDS = 60
+const GAME_SECONDS = 90
 
 export class ClawMachineGame {
   constructor(root) {
     this.root = root
+    this.activePowerUps = new Map()
+    this.powerTypeBag = []
+    this.lastPowerType = null
+    this.targets = []
     this.elements = this.getElements()
     this.settings = {
       targetPrize: null,
@@ -53,8 +59,7 @@ export class ClawMachineGame {
     this.effects = new GameEffects(this.elements.box)
     this.createWorldObjects()
     this.createControls()
-    this.createPrizes()
-    this.bindRestart()
+    this.createPrizes()    this.bindRestart()
     this.bindStart()
     this.playIntro()
   }
@@ -168,6 +173,14 @@ export class ClawMachineGame {
       onPress: () => this.startGrab(),
     })
     this.controlButtons = [...this.directionButtons, this.dropButton]
+    this.keyboard = new KeyboardControls({
+      directions: Object.fromEntries(
+        Object.keys(directions).map((name, index) => [name, this.directionButtons[index]]),
+      ),
+      drop: this.dropButton,
+      isPlaying: () => this.settings.started && !this.settings.ended &&
+        !this.settings.timerPaused && !this.prizeUnbox.activeReward,
+    })
   }
 
   /** Seeds the board with randomized standard, golden, and negative prizes. */
@@ -182,9 +195,12 @@ export class ClawMachineGame {
     const goldenIndex = Math.random() < 0.15
       ? pastryIndexes[randomInt(0, pastryIndexes.length - 1)]
       : -1
+    const availableSlots = pastryIndexes.filter(index => index !== goldenIndex)
+    const powerIndex = availableSlots[randomInt(0, availableSlots.length - 1)]
     for (let index = 0; index < 12; index++) {
       if (index === chilliIndex) new Chilli({ index }, this)
       else if (index === goldenIndex) new GoldenPastry({ index }, this)
+      else if (index === powerIndex) new PowerUp({ index, type: this.randomPowerType() }, this)
       else new Pastry({ index }, this)
     }
   }
@@ -193,6 +209,27 @@ export class ClawMachineGame {
     return this.pastryTypes[randomInt(0, this.pastryTypes.length - 1)]
   }
 
+  randomPowerType() {
+    if (!this.powerTypeBag.length) {
+      this.powerTypeBag = Object.keys(POWER_UPS)
+      for (let i = this.powerTypeBag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[this.powerTypeBag[i], this.powerTypeBag[j]] = [this.powerTypeBag[j], this.powerTypeBag[i]]
+      }
+      // Avoid repeating the last type across two consecutive bags.
+      const last = this.powerTypeBag.length - 1
+      if (last > 0 && this.powerTypeBag[last] === this.lastPowerType) {
+        const other = Math.floor(Math.random() * last)
+        ;[this.powerTypeBag[last], this.powerTypeBag[other]] = [this.powerTypeBag[other], this.powerTypeBag[last]]
+      }
+    }
+    this.lastPowerType = this.powerTypeBag.pop()
+    return this.lastPowerType
+  }
+
+  activatePowerUp(type) {
+    this.activePowerUps.set(type, POWER_UPS[type].seconds)  }
+
   spawnReplacement(prize) {
     if (this.settings.ended) return
 
@@ -200,6 +237,8 @@ export class ClawMachineGame {
     this.elements.prizes = this.elements.prizes.filter(candidate => candidate !== prize)
     if (randomInt(0, 11) === 0) {
       new Chilli({ index }, this)
+    } else if (!this.elements.prizes.some(candidate => candidate instanceof PowerUp) && Math.random() < 0.2) {
+      new PowerUp({ index, type: this.randomPowerType() }, this)
     } else if (Math.random() < 0.15) {
       new GoldenPastry({ index, pastryType: this.randomPastryType() }, this)
     } else {
@@ -239,10 +278,15 @@ export class ClawMachineGame {
       w: shadowWidth + hitPadding * 2,
       h: shadowHeight + hitPadding * 2,
     }
+    const magnetic = this.activePowerUps.has('magnet')
+    const pickupArea = magnetic
+      ? { x: claw.x - 26, y: claw.y - 26, w: claw.w + 52, h: claw.h + 52 }
+      : claw
     const overlappedPrizes = this.elements.prizes.filter(prize =>
-      rectanglesOverlap(prize, claw),
+      !prize.el.classList.contains('selected') && rectanglesOverlap(prize, pickupArea),
     )
 
+    this.targets = []
     if (!overlappedPrizes.length) return
 
     const distanceFromClawCenter = prize =>
@@ -250,13 +294,21 @@ export class ClawMachineGame {
         prize.x + prize.w / 2 - (claw.x + claw.w / 2),
         prize.y + prize.h / 2 - (claw.y + claw.h / 2),
       )
-    const prize = overlappedPrizes.sort(
+    const sorted = overlappedPrizes.sort(
       (a, b) => distanceFromClawCenter(a) - distanceFromClawCenter(b),
-    )[0]
+    )
+    const prize = sorted[0]
+    const magneticPastries = magnetic
+      ? sorted.filter(candidate => candidate instanceof Pastry)
+      : []
+    // A magnet gathers nearby pastries even if a power-up is closer to the claw.
+    this.targets = magneticPastries.length ? magneticPastries.slice(0, 3) : [prize]
 
-    prize.setTransformOrigin({ x: claw.x - prize.x, y: claw.y - prize.y })
-    prize.setClawPos({ x: claw.x, y: claw.y })
-    this.settings.targetPrize = prize
+    this.targets.forEach(item => {
+      item.setClawPos({ x: claw.x, y: claw.y })
+      item.setTransformOrigin({ x: claw.x - item.x, y: claw.y - item.y })
+    })
+    this.settings.targetPrize = this.targets[0]
   }
 
   stopMove(object) {
@@ -268,6 +320,7 @@ export class ClawMachineGame {
   /** Runs the entire sequence for one drop. */
   startGrab() {
     this.deactivateControls()
+    this.doublePointsForGrab = this.activePowerUps.has('double')
     this.arm.el.classList.remove('missed')
     this.getClosestPrize()
 
@@ -304,41 +357,50 @@ export class ClawMachineGame {
       return
     }
 
-    ;[this.vertRail, this.armJoint, this.arm].forEach(
-      object => (object.moveWith[0] = prize),
-    )
-    prize.setRotateAngle()
-    prize.setAfter?.()
-    prize.el.classList.add('grabbed')
+    this.vertRail.moveWith = [...this.targets, this.armJoint]
+    this.armJoint.moveWith = [...this.targets]
+    this.arm.moveWith = [...this.targets]
+    this.targets.forEach(item => {
+      item.setRotateAngle()
+      item.setAfter?.()
+      item.el.classList.add('grabbed')
+    })
   }
 
   dropPrize() {
     this.arm.el.classList.add('open')
-    const prize = this.settings.targetPrize
-    if (prize) {
+    const prizes = [...this.targets]
+    prizes.forEach(prize => {
       prize.z = 3
       prize.move({
         moveKey: 'y',
         target: this.machineHeight - prize.h - 30,
         moveTime: 50,
       })
-      ;[this.vertRail, this.armJoint, this.arm].forEach(
-        object => (object.moveWith[0] = null),
-      )
-    }
+    })
+    this.vertRail.moveWith = [null, this.armJoint]
+    this.armJoint.moveWith = []
+    this.arm.moveWith = []
 
     setTimeout(() => {
       this.arm.el.classList.remove('open')
       this.activateControls()
-      if (!prize) return
-
-      prize.el.classList.add('selected')
-      this.spawnReplacement(prize)
-      this.elements.collectionArrow.classList.add('active')
-      if (!this.settings.ended) {
-        const result = this.scoreManager.award(prize)
+      prizes.forEach(prize => {
+        prize.el.classList.add('selected')
+        this.spawnReplacement(prize)
+        this.elements.collectionArrow.classList.add('active')
+        if (this.settings.ended) return
+        if (prize instanceof PowerUp) {
+          const result = this.scoreManager.award(prize, 1, { fixed: true })
+          this.activatePowerUp(prize.type)
+          this.effects.showPowerUp(prize)
+          this.effects.showPrizeDrop(prize, result.delta)
+          return
+        }
+        const result = this.scoreManager.award(prize, this.doublePointsForGrab ? 2 : 1)
         this.effects.showPrizeDrop(prize, result.delta)
-      }
+      })
+      this.targets = []
       this.settings.targetPrize = null
     }, 700)
   }
@@ -347,7 +409,11 @@ export class ClawMachineGame {
   startTimer() {
     if (this.settings.ended || this.settings.timer) return
     this.settings.timer = setInterval(() => {
-      this.settings.timeRemaining = Math.max(0, this.settings.timeRemaining - 1)
+      const frozen = this.activePowerUps.has('freeze')
+      for (const [type, seconds] of this.activePowerUps) {
+        if (seconds <= 1) this.activePowerUps.delete(type)
+        else this.activePowerUps.set(type, seconds - 1)
+      }      if (!frozen) this.settings.timeRemaining = Math.max(0, this.settings.timeRemaining - 1)
       this.elements.timer.textContent = this.settings.timeRemaining
       if (this.settings.timeRemaining <= 10)
         this.elements.timerCard.classList.add('is-low')
@@ -381,6 +447,7 @@ export class ClawMachineGame {
   }
 
   deactivateControls() {
+    this.keyboard.releaseAll()
     ;[this.vertRail, this.armJoint].forEach(object => this.stopMove(object))
     this.controlButtons.forEach(button => button.deactivate())
   }
@@ -419,6 +486,7 @@ export class ClawMachineGame {
   /** Releases timers and event listeners. */
   destroy() {
     clearInterval(this.settings.timer)
+    this.keyboard.destroy()
     this.worldObjects.forEach(object => clearInterval(object.interval))
     this.controlButtons.forEach(button => button.destroy())
     this.leaderboard.destroy()

@@ -469,6 +469,12 @@ button {
   -webkit-user-select: none;
 }
 
+/* The game uses its own button artwork without browser focus rings. */
+button:focus,
+button:focus-visible {
+  outline: none;
+}
+
 .active {
   animation: pulse infinite 1s;
   pointer-events: all;
@@ -700,3 +706,16 @@ button {
   from { opacity: 1; transform: translate(-50%, -50%) rotate(var(--spark-angle)) translateY(0) scale(1); }
   to { opacity: 0; transform: translate(-50%, -50%) rotate(var(--spark-angle)) translateY(-24px) scale(.3); }
 }
+.power-up {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  image-rendering: pixelated;
+  pointer-events: none;
+  transform: rotate(var(--rotate-angle, 0deg));
+  transition: transform 1s, left .3s, top .3s;
+}
+.power-up svg { display: block; width: 100%; height: 100%; }
+.power-up.selected { pointer-events: auto; }
+.pastry-wrapper .power-up { position: relative; width: 100%; height: calc(var(--m) * 28px); opacity: 0; animation: show-pastry-2 .8s 1s forwards; }

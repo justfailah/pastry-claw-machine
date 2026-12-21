@@ -3,7 +3,7 @@
   <div class="game-hud" aria-label="Game status">
     <div class="timer-card" aria-live="polite">
       <span class="hud-label">TIME</span>
-      <span class="timer-value">60</span>
+      <span class="timer-value">90</span>
     </div>
     <div class="score-card" aria-live="polite">
       <span class="hud-label">SCORE</span>

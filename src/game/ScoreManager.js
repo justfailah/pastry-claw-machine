@@ -10,9 +10,11 @@ export class ScoreManager {
   }
 
   /** Prize points, combo multipliers and score-change callback. */
-  award(prize) {
+  award(prize, bonusMultiplier = 1, { fixed = false } = {}) {
     let multiplier = 1
-    if (prize.points < 0) {
+    if (fixed) {
+      this.score += prize.points
+    } else if (prize.points < 0) {
       this.combo = 0
       this.score += prize.points
       clearTimeout(this.feedbackTimer)
@@ -25,7 +27,7 @@ export class ScoreManager {
     } else {
       this.combo++
       multiplier = Math.min(5, 1 + Math.floor(this.combo / 3))
-      this.score += prize.points * multiplier
+      this.score += prize.points * multiplier * bonusMultiplier
       clearTimeout(this.feedbackTimer)
       this.comboElement.classList.remove('combo-broken')
       this.comboElement.textContent =
@@ -42,7 +44,7 @@ export class ScoreManager {
     void this.scoreElement.offsetWidth
     this.scoreElement.classList.add('score-pop')
 
-    return { delta: prize.points * multiplier, combo: this.combo, multiplier }
+    return { delta: prize.points * multiplier * (!fixed && prize.points > 0 ? bonusMultiplier : 1), combo: this.combo, multiplier }
   }
 
   destroy() {

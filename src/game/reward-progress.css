@@ -1,7 +1,7 @@
 .reward-panel {
   box-sizing: border-box;
   flex: none;
-  width: 150px;
+  width: 180px;
   min-height: 340px;
   padding: 14px 10px 12px;
   border: 3px solid var(--black);
@@ -21,15 +21,15 @@
 .reward-progress {
   --reward-progress: 0%;
   position: relative;
-  height: 224px;
-  margin: 8px 0 10px;
+  height: 304px;
+  margin: 12px 0 12px;
 }
 .reward-progress-rail {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: 5px;
-  width: 10px;
+  top: 12px;
+  bottom: 12px;
+  left: 10px;
+  width: 5px;
   overflow: hidden;
   border: 2px solid #39224f;
   border-radius: 8px;
@@ -56,7 +56,7 @@
 }
 .reward-tier-two { top: 8px; }
 .reward-tier-one { top: 59.3%; }
-.reward-start { bottom: -4px; transform: none; }
+.reward-start { top: calc(100% - 12px); transform: translateY(-50%); }
 .reward-marker-node {
   position: relative;
   z-index: 1;
@@ -75,9 +75,10 @@
   box-shadow: 0 2px 0 #39224f;
 }
 .reward-marker.is-unlocked .reward-marker-node { background: #ffda62; color: #39224f; }
+.reward-start .reward-marker-node { background: #ffda62; color: #39224f; }
 .reward-marker-copy { display: grid; gap: 2px; min-width: 0; }
-.reward-marker-copy strong { color: #7043a3; font-size: 9px; }
-.reward-marker-copy small, .reward-start small { color: #805ca5; font-size: 8px; }
+.reward-marker-copy strong { color: #7043a3; font-size: 10px; }
+.reward-marker-copy small, .reward-start small { color: #805ca5; font-size: 9px; }
 .reward-start .reward-marker-node { width: 24px; height: 24px; font-size: 10px; }
 .reward-next {
   min-height: 24px;
@@ -102,6 +103,6 @@
   .reward-panel { width: min(324px, 100%); min-height: 0; padding: 13px; }
   .reward-panel-header { display: flex; align-items: baseline; justify-content: space-between; }
   .reward-current { margin-bottom: 0; }
-  .reward-progress { height: 190px; }
+  .reward-progress { height: 280px; }
 }
 @media (max-width: 360px) { .reward-panel { width: 100%; } }

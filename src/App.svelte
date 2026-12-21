@@ -2,6 +2,7 @@
   import { onMount } from 'svelte'
   import { startMachine } from './machine.js'
   import LeaderboardPanel from './components/LeaderboardPanel.svelte'
+  import CollectiblesPanel from './components/CollectiblesPanel.svelte'
   import ClawMachineView from './components/ClawMachineView.svelte'
   import RewardPanel from './components/RewardPanel.svelte'
   import StartScreen from './components/StartScreen.svelte'
@@ -19,7 +20,10 @@
 
 <div class="wrapper" bind:this={machineRoot}>
   <div class="game-layout">
-    <LeaderboardPanel />
+    <div class="game-sideboard">
+      <LeaderboardPanel />
+      <CollectiblesPanel />
+    </div>
     <ClawMachineView />
     <RewardPanel />
   </div>
