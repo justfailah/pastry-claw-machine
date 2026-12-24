@@ -9,19 +9,22 @@ export const getGridPosition = (index, width, height, board) => {
   const { machineWidth, machineTop, machineBottomTop, machineBottomHeight } = board
   const { cornerBuffer = 16 } = board
 
-  return {
-    x:
+  const x =
       cornerBuffer +
       column * ((machineWidth - cornerBuffer * 3) / 4) +
       width / 2 +
-      randomInt(-6, 6),
-    y:
+      randomInt(-6, 6)
+  const y =
       machineBottomTop -
       machineTop +
       cornerBuffer +
       row * ((machineBottomHeight - cornerBuffer * 2) / 3) -
       height / 2 +
-      randomInt(-2, 2),
+      randomInt(-2, 2)
+  return {
+    x: Math.max(0, Math.min(x, machineWidth - width - cornerBuffer)),
+    y: Math.max(machineBottomTop - machineTop,
+      Math.min(y, machineBottomTop - machineTop + machineBottomHeight - height)),
   }
 }
 

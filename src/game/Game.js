@@ -89,15 +89,16 @@ export class ClawMachineGame {
     this.prizeSize = 28 * this.m
     this.pastrySize = { w: this.prizeSize, h: this.prizeSize }
 
-    const { height: machineHeight, top: machineTop } =
-      this.elements.clawMachine.getBoundingClientRect()
-    const { width: machineWidth } = this.elements.box.getBoundingClientRect()
+    // Prize coordinates are local to .box, independent of page scroll or layout.
+    const machineHeight = this.elements.clawMachine.offsetHeight
+    const machineTop = 0
+    const machineWidth = this.elements.box.clientWidth
     const { height: machineTopHeight } = this.root
       .querySelector('.machine-top')
       .getBoundingClientRect()
-    const { height: machineBottomHeight, top: machineBottomTop } = this.root
-      .querySelector('.machine-bottom')
-      .getBoundingClientRect()
+    const bottom = this.root.querySelector('.machine-bottom')
+    const machineBottomHeight = bottom.offsetHeight
+    const machineBottomTop = bottom.offsetTop
 
     this.machineHeight = machineHeight
     this.machineWidth = machineWidth
