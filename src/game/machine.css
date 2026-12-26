@@ -36,6 +36,7 @@ input, textarea, [contenteditable="true"] {
 }
 
 .wrapper {
+  touch-action: manipulation;
   position: relative;
   display: flex;
   justify-content: center;
@@ -474,7 +475,7 @@ button {
   filter: sepia(1) hue-rotate(220deg) saturate(1.4) brightness(0.75);
   pointer-events: none;
   cursor: pointer;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
