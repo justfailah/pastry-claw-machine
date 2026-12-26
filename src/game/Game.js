@@ -113,6 +113,31 @@ export class ClawMachineGame {
     }
   }
 
+  /** Reconcile local coordinates if the cabinet changes size after mounting. */
+  refreshBoardGeometry() {
+    const old = { ...this.boardGeometry }
+    this.measureBoard()
+    if (old.machineWidth === this.machineWidth &&
+        old.machineBottomTop === this.boardGeometry.machineBottomTop &&
+        old.machineBottomHeight === this.boardGeometry.machineBottomHeight) return
+
+    this.worldContext.maxArmLength = this.maxArmLength
+    this.worldObjects.forEach(object => { object.maxArmLength = this.maxArmLength })
+    const bottom = this.boardGeometry
+    for (const prize of this.elements.prizes) {
+      // Leave prizes in flight to their existing collection animation.
+      if (prize.el.classList.contains('grabbed') || prize.el.classList.contains('selected')) continue
+      const xRatio = prize.x / Math.max(1, old.machineWidth - prize.w)
+      const yRatio = (prize.y - old.machineBottomTop) / Math.max(1, old.machineBottomHeight - prize.h)
+      prize.x = Math.max(0, Math.min(bottom.machineWidth - prize.w - CORNER_BUFFER,
+        xRatio * (bottom.machineWidth - prize.w)))
+      prize.y = bottom.machineBottomTop + Math.max(0, Math.min(bottom.machineBottomHeight - prize.h,
+        yRatio * (bottom.machineBottomHeight - prize.h)))
+      prize.setStyles()
+    }
+    this.elements.box.style.setProperty('--shadow-pos', `${this.maxArmLength}px`)
+  }
+
   createWorldObjects() {
     this.armJoint = new WorldObject(
       { className: 'arm-joint' },
