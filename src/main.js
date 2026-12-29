@@ -7,26 +7,18 @@ import './game/reward-progress.css'
 import './game/start-screen.css'
 import './game/prize-unbox.css'
 
-// Older Safari versions may still zoom on a second tap despite touch-action.
-// Preserve scrolling, ordinary taps, and text editing.
-let lastTap = null
-document.addEventListener('touchend', event => {
-  if (event.touches.length || event.changedTouches.length !== 1 ||
-      event.target instanceof Element && event.target.closest('input, textarea, [contenteditable="true"]')) {
-    lastTap = null
-    return
-  }
-  const touch = event.changedTouches[0]
-  const now = performance.now()
-  if (lastTap && now - lastTap.time < 300 &&
-      Math.hypot(touch.clientX - lastTap.x, touch.clientY - lastTap.y) < 25) {
+// Safari exposes native pinch gestures separately from pointer events.
+// Cancel only multi-touch gestures so ordinary vertical scrolling remains native.
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(type, event => {
     if (event.cancelable) event.preventDefault()
-    lastTap = null
-    return
-  }
-  lastTap = { time: now, x: touch.clientX, y: touch.clientY }
-}, { passive: false })
-document.addEventListener('touchcancel', () => { lastTap = null }, { passive: true })
+  }, { passive: false })
+}
+for (const type of ['touchstart', 'touchmove']) {
+  document.addEventListener(type, event => {
+    if (event.touches.length > 1 && event.cancelable) event.preventDefault()
+  }, { passive: false })
+}
 
 mount(App, {
   target: document.getElementById('app'),

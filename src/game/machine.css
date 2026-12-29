@@ -19,14 +19,22 @@ body {
 
 html {
   min-width: 320px;
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
 }
 
 body {
   min-height: 100vh;
   touch-action: pan-y;
+  overscroll-behavior-x: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* Keep tap targets from opting back into browser double-tap zoom. */
+button, a, select {
+  touch-action: pan-y;
 }
 
 /* Keep form entry and editing available. */
@@ -367,6 +375,15 @@ input, textarea, [contenteditable="true"] {
   width: 100%;
   text-align: right;
   background-color: var(--dark-blue);
+}
+
+/* Reserve game buttons for play while the surrounding page can still scroll. */
+.control button {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .cover {

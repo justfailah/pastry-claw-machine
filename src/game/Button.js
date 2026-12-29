@@ -9,9 +9,15 @@ export class Button {
 
     // Keeps a held direction active until release
     this.handlePointerDown = event => {
+      if (event.pointerType === 'touch' || event.pointerType === 'pen') event.preventDefault()
       if (this.isLocked) return
       this.el.setPointerCapture(event.pointerId)
       this.press()
+    }
+
+    // Safari can start its native loupe from a touch even when selection is disabled.
+    this.preventNativeTouch = event => {
+      if (event.cancelable) event.preventDefault()
     }
 
     this.handleRelease = () => {
@@ -21,6 +27,8 @@ export class Button {
     }
 
     this.el.addEventListener('pointerdown', this.handlePointerDown)
+    this.el.addEventListener('touchstart', this.preventNativeTouch, { passive: false })
+    this.el.addEventListener('touchend', this.preventNativeTouch, { passive: false })
     ;['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type =>
       this.el.addEventListener(type, this.handleRelease),
     )
@@ -50,6 +58,8 @@ export class Button {
 
   destroy() {
     this.el.removeEventListener('pointerdown', this.handlePointerDown)
+    this.el.removeEventListener('touchstart', this.preventNativeTouch)
+    this.el.removeEventListener('touchend', this.preventNativeTouch)
     ;['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type =>
       this.el.removeEventListener(type, this.handleRelease),
     )
