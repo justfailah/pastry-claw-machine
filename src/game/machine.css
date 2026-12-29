@@ -87,6 +87,35 @@ button, a, select {
   font-variant-numeric: tabular-nums;
 }
 
+.active-power-ups[hidden] { display: none; }
+.active-power-ups {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  margin: 0 0 8px;
+}
+.active-power-row {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  align-items: center;
+  gap: 2px 6px;
+  padding: 4px 8px 6px;
+  border: 2px solid #7043a3;
+  border-radius: 8px;
+  background: #fffaff;
+  color: #51336e;
+  font: 800 11px system-ui, sans-serif;
+}
+.active-power-icon svg { display: block; width: 22px; height: 22px; }
+.active-power-track {
+  grid-column: 1 / -1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e5d4f6;
+}
+.active-power-track i { display: block; height: 100%; background: #a879d7; }
+
 .timer-card,
 .score-card {
   display: grid;
@@ -156,6 +185,13 @@ button, a, select {
 
 .game-over-card p {
   margin: 0 0 12px;
+}
+
+.game-over-card h2 { margin: 0 0 12px; }
+.game-over-card .retry-prompt {
+  margin: 16px 0 8px;
+  color: #70528e;
+  font-size: 13px;
 }
 
 .restart-btn {
@@ -301,7 +337,9 @@ button, a, select {
   top: 0;
   display: flex;
   align-items: center;
-  z-index: 1;
+  /* The claw lives inside this stacking context and must clear board prizes. */
+  z-index: 6;
+  pointer-events: none;
 }
 
 .machine-top::after {

@@ -1,5 +1,8 @@
 /** Game session with its world objects and controls */
 import { Button } from './Button.js'
+import { BackgroundMusic } from './BackgroundMusic.js'
+import { SoundEffects } from './SoundEffects.js'
+import { CameraFinale } from './CameraFinale.js'
 import { KeyboardControls } from './KeyboardControls.js'
 import { Chilli } from './Chilli.js'
 import { Leaderboard } from './Leaderboard.js'
@@ -7,7 +10,7 @@ import { GameEffects } from './GameEffects.js'
 import { GoldenPastry } from './GoldenPastry.js'
 import { ScoreManager } from './ScoreManager.js'
 import { Pastry } from './Pastry.js'
-import { PowerUp, POWER_UPS } from './PowerUp.js'
+import { PowerUp, POWER_UPS, sprite } from './PowerUp.js'
 import { PrizeUnbox } from './PrizeUnbox.js'
 import { randomInt, rectanglesOverlap } from './geometry.js'
 import { WorldObject } from './WorldObject.js'
@@ -19,7 +22,13 @@ const GAME_SECONDS = 90
 export class ClawMachineGame {
   constructor(root) {
     this.root = root
+    this.music = new BackgroundMusic()
+    this.music.play()
+    this.sounds = new SoundEffects()
+    this.cameraFinale = new CameraFinale(root, () => { this.elements.gameOver.hidden = false }, () => this.sounds.cameraFlash())
     this.activePowerUps = new Map()
+    this.powerClock = null
+    this.powerPausedAt = null
     this.powerTypeBag = []
     this.lastPowerType = null
     this.targets = []
@@ -47,6 +56,11 @@ export class ClawMachineGame {
     this.prizeUnbox = new PrizeUnbox(root, {
       onPause: () => this.pauseTimer(),
       onResume: () => this.resumeTimer(),
+      onUnlock: () => this.sounds.tierUnlock(),
+      onFinal: () => {
+        this.finishGame(true)
+        this.cameraFinale.show()
+      },
     })
     this.scoreManager = new ScoreManager({
       scoreElement: this.elements.score,
@@ -74,6 +88,7 @@ export class ClawMachineGame {
       timerCard: this.root.querySelector('.timer-card'),
       score: this.root.querySelector('.score-value'),
       combo: this.root.querySelector('.combo-value'),
+      powerStatus: this.root.querySelector('.active-power-ups'),
       gameOver: this.root.querySelector('.game-over'),
       finalScore: this.root.querySelector('.final-score'),
       startScreen: this.root.querySelector('.start-screen'),
@@ -254,7 +269,42 @@ export class ClawMachineGame {
   }
 
   activatePowerUp(type) {
-    this.activePowerUps.set(type, POWER_UPS[type].seconds)  }
+    this.activePowerUps.set(type, (this.powerPausedAt ?? performance.now()) + POWER_UPS[type].seconds * 1000)
+    this.updatePowerClock()
+    if (!this.powerClock && this.activePowerUps.size) {
+      this.powerClock = setInterval(() => this.updatePowerClock(), 100)
+    }
+    this.sounds.powerUp()
+  }
+
+  /** Expire each power-up relative to its own activation time. */
+  updatePowerClock() {
+    const now = this.powerPausedAt ?? performance.now()
+    for (const [type, expiresAt] of this.activePowerUps) {
+      if (expiresAt <= now) this.activePowerUps.delete(type)
+    }
+    this.renderPowerUps()
+    if (!this.activePowerUps.size) {
+      clearInterval(this.powerClock)
+      this.powerClock = null
+    }
+  }
+
+  /** Mirrors the remaining duration used by the power-up mechanics. */
+  renderPowerUps() {
+    const panel = this.elements.powerStatus
+    panel.hidden = this.activePowerUps.size === 0
+    panel.replaceChildren()
+    const now = this.powerPausedAt ?? performance.now()
+    for (const [type, expiresAt] of this.activePowerUps) {
+      const remaining = Math.max(0, expiresAt - now)
+      const seconds = Math.ceil(remaining / 1000)
+      const row = document.createElement('div')
+      row.className = 'active-power-row'
+      row.innerHTML = `<span class="active-power-icon" aria-hidden="true">${sprite(type)}</span><span>${POWER_UPS[type].label}</span><strong>${seconds}s</strong><span class="active-power-track" aria-hidden="true"><i style="width:${remaining / (POWER_UPS[type].seconds * 1000) * 100}%"></i></span>`
+      panel.append(row)
+    }
+  }
 
   spawnReplacement(prize) {
     if (this.settings.ended) return
@@ -324,11 +374,8 @@ export class ClawMachineGame {
       (a, b) => distanceFromClawCenter(a) - distanceFromClawCenter(b),
     )
     const prize = sorted[0]
-    const magneticTargets = magnetic
-      ? sorted.filter(candidate => candidate instanceof Pastry || candidate instanceof PowerUp)
-      : []
-    // Gather up to three nearby pastries or power-ups, keeping chilli a normal pickup.
-    this.targets = magneticTargets.length ? magneticTargets.slice(0, 3) : [prize]
+    // The magnet can pull any nearby prize, including a chilli and its penalty.
+    this.targets = magnetic ? sorted.slice(0, 3) : [prize]
 
     this.targets.forEach(item => {
       item.setClawPos({ x: claw.x, y: claw.y })
@@ -345,6 +392,7 @@ export class ClawMachineGame {
 
   /** Runs the entire sequence for one drop. */
   startGrab() {
+    this.sounds.clawDrop()
     this.deactivateControls()
     this.doublePointsForGrab = this.activePowerUps.has('double')
     this.arm.el.classList.remove('missed')
@@ -355,12 +403,14 @@ export class ClawMachineGame {
       this.arm.move({
         moveKey: 'h',
         target: this.maxArmLength,
+        moveTime: 80,
         next: () =>
           setTimeout(() => {
             this.arm.el.classList.remove('open')
             this.grabPrize()
             this.arm.resumeMove({
               moveKey: 'h',
+              moveTime: 80,
               next: () =>
                 this.vertRail.resumeMove({
                   moveKey: 'x',
@@ -402,7 +452,7 @@ export class ClawMachineGame {
       prize.move({
         moveKey: 'y',
         target: this.machineHeight - prize.h - 30,
-        moveTime: 50,
+        moveTime: 80,
       })
     })
     this.vertRail.moveWith = [null, this.armJoint]
@@ -412,11 +462,13 @@ export class ClawMachineGame {
     setTimeout(() => {
       this.arm.el.classList.remove('open')
       this.activateControls()
+      if (prizes.some(prize => prize instanceof Pastry) && !this.settings.ended) this.sounds.successfulGrab()
       prizes.forEach(prize => {
         prize.el.classList.add('selected')
         this.spawnReplacement(prize)
         this.elements.collectionArrow.classList.add('active')
         if (this.settings.ended) return
+        if (prize instanceof Chilli) this.sounds.chilli()
         if (prize instanceof PowerUp) {
           const result = this.scoreManager.award(prize, 1, { fixed: true })
           this.activatePowerUp(prize.type)
@@ -437,10 +489,7 @@ export class ClawMachineGame {
     if (this.settings.ended || this.settings.timer) return
     this.settings.timer = setInterval(() => {
       const frozen = this.activePowerUps.has('freeze')
-      for (const [type, seconds] of this.activePowerUps) {
-        if (seconds <= 1) this.activePowerUps.delete(type)
-        else this.activePowerUps.set(type, seconds - 1)
-      }      if (!frozen) this.settings.timeRemaining = Math.max(0, this.settings.timeRemaining - 1)
+      if (!frozen) this.settings.timeRemaining = Math.max(0, this.settings.timeRemaining - 1)
       this.elements.timer.textContent = this.settings.timeRemaining
       if (this.settings.timeRemaining <= 10)
         this.elements.timerCard.classList.add('is-low')
@@ -453,11 +502,17 @@ export class ClawMachineGame {
     clearInterval(this.settings.timer)
     this.settings.timer = null
     this.settings.timerPaused = true
+    this.powerPausedAt = performance.now()
   }
 
   resumeTimer() {
     if (this.settings.ended || !this.settings.timerPaused) return
     this.settings.timerPaused = false
+    if (this.powerPausedAt !== null) {
+      const pausedFor = performance.now() - this.powerPausedAt
+      for (const [type, expiresAt] of this.activePowerUps) this.activePowerUps.set(type, expiresAt + pausedFor)
+      this.powerPausedAt = null
+    }
     this.startTimer()
   }
   activateControls() {
@@ -479,13 +534,16 @@ export class ClawMachineGame {
     this.controlButtons.forEach(button => button.deactivate())
   }
 
-  finishGame() {
+  finishGame(finalReward = false) {
+    clearInterval(this.powerClock)
+    this.activePowerUps.clear()
+    this.renderPowerUps()
     this.settings.ended = true
     clearInterval(this.settings.timer)
     this.deactivateControls()
     this.worldObjects.forEach(object => this.stopMove(object))
     this.elements.finalScore.textContent = this.settings.score
-    this.elements.gameOver.hidden = false
+    if (!finalReward) this.elements.gameOver.hidden = false
   }
 
   playIntro() {
@@ -494,12 +552,12 @@ export class ClawMachineGame {
     this.armJoint.move({
       moveKey: 'y',
       target: centerY,
-      moveTime: 50,
+      moveTime: 80,
       next: () =>
         this.vertRail.resumeMove({
           moveKey: 'x',
           target: centerX,
-          moveTime: 50,
+          moveTime: 80,
           next: () => {
             Object.assign(this.armJoint.default, {
               y: this.machineTopHeight - MACHINE_BUFFER.y,
@@ -515,6 +573,10 @@ export class ClawMachineGame {
 
   /** Releases timers and event listeners. */
   destroy() {
+    this.cameraFinale.destroy()
+    clearInterval(this.powerClock)
+    this.sounds.destroy()
+    this.music.destroy()
     clearInterval(this.settings.timer)
     this.keyboard.destroy()
     this.worldObjects.forEach(object => clearInterval(object.interval))

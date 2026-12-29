@@ -11,7 +11,8 @@ export class ScoreManager {
 
   /** Prize points, combo multipliers and score-change callback. */
   award(prize, bonusMultiplier = 1, { fixed = false } = {}) {
-    let multiplier = 1
+    let streakBonus = 0
+    let delta = prize.points
     if (fixed) {
       this.score += prize.points
     } else if (prize.points < 0) {
@@ -26,13 +27,15 @@ export class ScoreManager {
       }, 1100)
     } else {
       this.combo++
-      multiplier = Math.min(5, 1 + Math.floor(this.combo / 3))
-      this.score += prize.points * multiplier * bonusMultiplier
+      // Double only the base prize; streaks add at most two extra points.
+      streakBonus = Math.min(2, Math.floor(this.combo / 3))
+      delta = prize.points * bonusMultiplier + streakBonus
+      this.score += delta
       clearTimeout(this.feedbackTimer)
       this.comboElement.classList.remove('combo-broken')
       this.comboElement.textContent =
         this.combo >= 3
-          ? `${this.combo} STREAK · x${multiplier}`
+          ? `${this.combo} STREAK · +${streakBonus} BONUS`
           : this.combo >= 2
             ? `${this.combo} IN A ROW`
             : ''
@@ -44,7 +47,7 @@ export class ScoreManager {
     void this.scoreElement.offsetWidth
     this.scoreElement.classList.add('score-pop')
 
-    return { delta: prize.points * multiplier * (!fixed && prize.points > 0 ? bonusMultiplier : 1), combo: this.combo, multiplier }
+    return { delta, combo: this.combo, streakBonus }
   }
 
   destroy() {

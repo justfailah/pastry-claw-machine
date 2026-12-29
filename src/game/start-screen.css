@@ -155,6 +155,8 @@
   box-shadow: 0 1px 0 #39224f;
 }
 .start-game-btn:disabled { opacity: .85; cursor: wait; }
+.music-credit { margin: 14px 0 0; color: #70528e; font-size: 11px; }
+.music-credit a { color: inherit; }
 @media (max-width: 380px) {
   .start-card { padding: 21px 17px; }
   .start-instructions { font-size: 15px; }

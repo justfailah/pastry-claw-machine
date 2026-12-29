@@ -6,6 +6,7 @@ import './game/leaderboard.css'
 import './game/reward-progress.css'
 import './game/start-screen.css'
 import './game/prize-unbox.css'
+import './game/camera-finale.css'
 
 // Suppress Safari's double-tap zoom before it recenters the viewport.
 // Ignore scrolling and editable fields so text entry remains usable.

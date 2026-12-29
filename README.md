@@ -68,4 +68,22 @@ src/
 
 ## Leaderboard storage
 
+### Scoring
+
+Regular pastries award 1 point and golden pastries award 5. Double Points doubles the base pastry value. Each third consecutive pastry adds 1 bonus point per pastry, capped at +2 from the sixth pastry onward. Chilli subtracts 1 point and resets the streak. Power-ups award 1 fixed point.
+
 Scores are saved in the current browser. The leaderboard is local to that browser and does not sync across devices.
+
+## Music credits
+
+Camera flash sound effect by [Kauã Silbershlach Parodes](https://pixabay.com/users/kauasilbershlachparodes-54854723/) via [Pixabay](https://pixabay.com/sound-effects/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+Chilli sound effect by [Vadim](https://pixabay.com/users/vadim_makes_sound-54823268/) via [Pixabay](https://pixabay.com/sound-effects/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+Claw-drop sound effect by [Vadim](https://pixabay.com/users/vadim_makes_sound-54823268/) via [Pixabay](https://pixabay.com/sound-effects/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+Power-up and stage-clear sound effects by [Vadim](https://pixabay.com/users/vadim_makes_sound-54823268/) via [Pixabay](https://pixabay.com/sound-effects/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+Successful grab sound effect by [Vadim](https://pixabay.com/users/vadim_makes_sound-54823268/) via [Pixabay](https://pixabay.com/sound-effects/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+Background music by [Marco Conti](https://pixabay.com/users/velariomusic-54515099/) via [Pixabay](https://pixabay.com/), used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).

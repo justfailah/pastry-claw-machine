@@ -97,7 +97,7 @@ export class WorldObject {
       return true
     }
 
-    if (step()) this.interval = setInterval(step, moveTime || 100)
+    if (step()) this.interval = setInterval(step, moveTime || 80)
   }
 
   distanceBetween(target) {

@@ -56,5 +56,6 @@
     <p class="start-warning">Avoid chilli <span>−1 point</span></p>
     <p class="start-time">90 SECOND ROUND</p>
     <button class="start-game-btn" type="button" disabled>Start game</button>
+    <p class="music-credit">Music by <a href="https://pixabay.com/users/velariomusic-54515099/" target="_blank" rel="noreferrer">Marco Conti</a> on <a href="https://pixabay.com/service/license-summary/" target="_blank" rel="noreferrer">Pixabay</a></p>
   </div>
 </div>

@@ -1,7 +1,7 @@
 <!-- Game-over view: final score, save form, and restart control. -->
-<div class="game-over" hidden role="status" aria-live="assertive">
+<div class="game-over" hidden role="dialog" aria-modal="true" aria-labelledby="game-over-title">
   <div class="game-over-card">
-    <p class="hud-label">TIME'S UP!</p>
+    <h2 class="hud-label" id="game-over-title">TIME'S UP!</h2>
     <p>Your score: <strong class="final-score">0</strong></p>
     <form class="leaderboard-form">
       <label for="player-name">SAVE TO LEADERBOARD</label>
@@ -9,6 +9,7 @@
       <button class="leaderboard-save-btn" type="submit">Save score</button>
     </form>
     <p class="leaderboard-feedback" aria-live="polite"></p>
-    <button class="restart-btn" type="button">Play again</button>
+    <p class="retry-prompt">Ready for another round?</p>
+    <button class="restart-btn" type="button">Try again</button>
   </div>
 </div>

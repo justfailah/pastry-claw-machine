@@ -48,7 +48,9 @@ const REWARDS = [
 ]
 
 export class PrizeUnbox {
-  constructor(root, { onPause, onResume } = {}) {
+  constructor(root, { onPause, onResume, onUnlock, onFinal } = {}) {
+    this.onUnlock = onUnlock
+    this.onFinal = onFinal
     this.root = root
     this.modal = root.querySelector('.prize-popup')
     this.card = root.querySelector('.prize-card')
@@ -197,6 +199,13 @@ export class PrizeUnbox {
     if (this.activeReward || !this.pendingRewards.length) return
 
     this.activeReward = this.pendingRewards.shift()
+    this.onUnlock?.()
+    // The final milestone leads directly to the camera after earlier rewards close.
+    if (this.activeReward.id === 'vip' && this.onFinal) {
+      this.activeReward = null
+      this.onFinal()
+      return
+    }
     this.opened = false
     this.returnFocusTo = document.activeElement
     this.tierLabel.textContent = `TIER ${this.activeReward.order} UNLOCKED`
@@ -244,6 +253,7 @@ export class PrizeUnbox {
     if (this.activeReward.id === 'bento' && !this.mealInput.value.trim()) return
     if (this.activeReward.id === 'bento' && !this.mealForm.hidden) return
 
+    const isFinal = this.activeReward.id === 'vip'
     this.modal.hidden = true
     this.activeReward = null
     this.returnFocusTo?.focus?.()
@@ -253,7 +263,8 @@ export class PrizeUnbox {
       return
     }
 
-    this.onResume?.()
+    if (isFinal) this.onFinal?.()
+    else this.onResume?.()
   }
 
   destroy() {

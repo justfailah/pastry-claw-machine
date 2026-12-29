@@ -8,6 +8,7 @@
   import StartScreen from './components/StartScreen.svelte'
   import PrizePopup from './components/PrizePopup.svelte'
   import GameOver from './components/GameOver.svelte'
+  import CameraFinale from './components/CameraFinale.svelte'
 
   let machineRoot
 
@@ -34,5 +35,6 @@
   </div>
   <StartScreen />
   <PrizePopup />
+  <CameraFinale />
   <GameOver />
 </div>

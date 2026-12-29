@@ -11,6 +11,7 @@
       <span class="combo-value" aria-live="polite"></span>
     </div>
   </div>
+  <div class="active-power-ups" aria-label="Active power-ups" hidden></div>
   <div class="collection-box pix"></div>
   <div class="claw-machine">
     <div class="box pix">

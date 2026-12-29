@@ -4,7 +4,7 @@
 
   const powerUps = ['double', 'magnet', 'freeze']
   const descriptions = {
-    double: 'Double pastry points',
+    double: 'Double base pastry points',
     magnet: 'Grab up to 3 items',
     freeze: 'Pause the timer',
   }
