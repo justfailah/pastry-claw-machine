@@ -29,6 +29,7 @@
     <div class="camera-actions">
       <button class="camera-open" type="button">Open camera</button>
       <button class="camera-shoot" type="button" hidden>Take picture</button>
+      <button class="camera-switch" type="button" hidden>Flip camera</button>
       <button class="camera-save" type="button" hidden>Save photo</button>
       <button class="camera-retake" type="button" hidden>Retake</button>
       <button class="camera-done" type="button">Finish</button>

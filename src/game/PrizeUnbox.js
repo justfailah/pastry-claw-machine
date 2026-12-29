@@ -200,12 +200,6 @@ export class PrizeUnbox {
 
     this.activeReward = this.pendingRewards.shift()
     this.onUnlock?.()
-    // The final milestone leads directly to the camera after earlier rewards close.
-    if (this.activeReward.id === 'vip' && this.onFinal) {
-      this.activeReward = null
-      this.onFinal()
-      return
-    }
     this.opened = false
     this.returnFocusTo = document.activeElement
     this.tierLabel.textContent = `TIER ${this.activeReward.order} UNLOCKED`
@@ -226,7 +220,7 @@ export class PrizeUnbox {
     const isLetter = this.activeReward.id === 'letter'
     this.envelope.hidden = !isLetter
     this.envelope.classList.remove('is-opening')
-    this.openButton.hidden = isLetter
+    this.openButton.hidden = isLetter || this.activeReward.id === 'vip'
     this.closeButton.disabled = this.activeReward.id === 'bento'
     this.mealForm.hidden = this.activeReward.id !== 'bento'
     this.mealResult.hidden = true
@@ -234,7 +228,12 @@ export class PrizeUnbox {
     this.mealInput.setCustomValidity('')
     this.onPause?.()
     this.modal.hidden = false
-    ;(isLetter ? this.envelope : this.openButton).focus()
+    if (this.activeReward.id === 'vip') {
+      this.open()
+      this.vipFlip.focus()
+      return
+    }
+    ;(isLetter ? this.envelope : this.activeReward.id === 'vip' ? this.vipFlip : this.openButton).focus()
   }
 
   open() {
