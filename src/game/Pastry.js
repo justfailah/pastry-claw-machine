@@ -19,7 +19,7 @@ export class Pastry extends Prize {
         z: 0,
         index,
         pastryType,
-        points: 1,
+        points: 2,
       },
       game,
     )

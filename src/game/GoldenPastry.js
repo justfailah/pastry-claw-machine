@@ -4,7 +4,7 @@ import { Pastry } from './Pastry.js'
 export class GoldenPastry extends Pastry {
   constructor(props, game) {
     super(props, game)
-    this.points = 5
+    this.points = 6
     this.isGolden = true
     this.el.classList.add('golden')
   }

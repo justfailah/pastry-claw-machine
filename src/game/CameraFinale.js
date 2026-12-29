@@ -133,25 +133,29 @@ export class CameraFinale {
     const frame = { x: 42, y: 42, w: w - 84, h: 700 }
     const scale = Math.max(frame.w / width, frame.h / height)
     const sw = frame.w / scale, sh = frame.h / scale
-    // Bake the warm, faded film treatment into the exported photo.
+    // Bake cool film tones and a soft highlight bloom into the exported photo.
     ctx.save()
     ctx.beginPath()
     ctx.rect(frame.x, frame.y, frame.w, frame.h)
     ctx.clip()
-    ctx.filter = 'sepia(22%) saturate(82%) contrast(91%) brightness(105%)'
+    ctx.filter = 'saturate(82%) contrast(88%) brightness(108%)'
     ctx.save()
     if (source === this.video && this.facingMode === 'user') {
       ctx.translate(frame.x * 2 + frame.w, 0)
       ctx.scale(-1, 1)
     }
     ctx.drawImage(source, (width - sw) / 2, (height - sh) / 2, sw, sh, frame.x, frame.y, frame.w, frame.h)
+    ctx.globalCompositeOperation = 'screen'
+    ctx.globalAlpha = 0.16
+    ctx.filter = 'blur(9px) brightness(115%) saturate(65%)'
+    ctx.drawImage(source, (width - sw) / 2, (height - sh) / 2, sw, sh, frame.x, frame.y, frame.w, frame.h)
     ctx.restore()
     ctx.filter = 'none'
-    ctx.fillStyle = 'rgba(255, 190, 110, 0.10)'
+    ctx.fillStyle = 'rgba(125, 164, 230, 0.12)'
     ctx.fillRect(frame.x, frame.y, frame.w, frame.h)
     const vignette = ctx.createRadialGradient(w / 2, frame.y + frame.h / 2, 180, w / 2, frame.y + frame.h / 2, 510)
-    vignette.addColorStop(0, 'rgba(65, 35, 20, 0)')
-    vignette.addColorStop(1, 'rgba(65, 35, 20, 0.24)')
+    vignette.addColorStop(0, 'rgba(35, 40, 75, 0)')
+    vignette.addColorStop(1, 'rgba(35, 40, 75, 0.30)')
     ctx.fillStyle = vignette
     ctx.fillRect(frame.x, frame.y, frame.w, frame.h)
     ctx.restore()

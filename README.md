@@ -70,7 +70,7 @@ src/
 
 ### Scoring
 
-Regular pastries award 1 point and golden pastries award 5. Double Points doubles the base pastry value. Each third consecutive pastry adds 1 bonus point per pastry, capped at +2 from the sixth pastry onward. Chilli subtracts 1 point and resets the streak. Power-ups award 1 fixed point.
+Regular pastries award 2 points and golden pastries award 6. Double Points doubles the base pastry value. Each third consecutive pastry adds 1 bonus point per pastry, capped at +3 from the ninth pastry onward. Chilli subtracts 1 point and resets the streak. Power-ups award 1 fixed point. The final tier unlocks at 50 points.
 
 Scores are saved in the current browser. The leaderboard is local to that browser and does not sync across devices.
 

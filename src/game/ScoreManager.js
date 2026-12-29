@@ -27,8 +27,8 @@ export class ScoreManager {
       }, 1100)
     } else {
       this.combo++
-      // Double only the base prize; streaks add at most two extra points.
-      streakBonus = Math.min(2, Math.floor(this.combo / 3))
+      // Double the base prize; consecutive pastries add up to three bonus points.
+      streakBonus = Math.min(3, Math.floor(this.combo / 3))
       delta = prize.points * bonusMultiplier + streakBonus
       this.score += delta
       clearTimeout(this.feedbackTimer)
