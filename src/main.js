@@ -18,8 +18,15 @@ document.addEventListener('touchstart', event => {
     return
   }
   const touch = event.touches[0]
+  const now = performance.now()
+  // Cancel the second tap at touchstart before Safari begins magnification.
+  if (previousTap && now - previousTap.time < 350 &&
+      Math.hypot(touch.clientX - previousTap.x, touch.clientY - previousTap.y) < 30) {
+    if (event.cancelable) event.preventDefault()
+    previousTap = null
+  }
   tapStart = { x: touch.clientX, y: touch.clientY }
-}, { capture: true, passive: true })
+}, { capture: true, passive: false })
 document.addEventListener('touchmove', event => {
   if (!tapStart) return
   const touch = event.touches[0]
