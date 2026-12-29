@@ -23,6 +23,7 @@ html {
 
 body {
   min-height: 100vh;
+  touch-action: pan-x pan-y;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -43,7 +44,11 @@ input, textarea, [contenteditable="true"] {
   align-items: center;
   min-height: 100vh;
   min-height: 100svh;
-  padding: 24px 12px;
+  min-height: 100dvh;
+  padding: max(24px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px));
   flex-direction: column;
   overflow: hidden;
 }
@@ -103,12 +108,16 @@ input, textarea, [contenteditable="true"] {
 }
 
 .game-over {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 10;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: max(20px, env(safe-area-inset-top, 0px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(20px, env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
+  overflow-y: auto;
   background: #24163299;
   font-family: system-ui, sans-serif;
 }
@@ -475,7 +484,7 @@ button {
   filter: sepia(1) hue-rotate(220deg) saturate(1.4) brightness(0.75);
   pointer-events: none;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -651,8 +660,9 @@ button:focus-visible {
   .wrapper {
     min-height: 100vh;
     min-height: 100svh;
-    padding-top: 12px;
-    padding-bottom: 12px;
+    min-height: 100dvh;
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
   }
 }
 

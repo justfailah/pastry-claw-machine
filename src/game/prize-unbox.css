@@ -8,7 +8,11 @@
   z-index: 20;
   display: grid;
   place-items: center;
-  padding: 18px;
+  padding: max(18px, env(safe-area-inset-top, 0px))
+    max(18px, env(safe-area-inset-right, 0px))
+    max(18px, env(safe-area-inset-bottom, 0px))
+    max(18px, env(safe-area-inset-left, 0px));
+  overflow-y: auto;
   background: #241632e8;
   font-family: "Courier New", monospace;
   image-rendering: pixelated;
@@ -472,7 +476,7 @@
   .letter-envelope .envelope-body, .letter-envelope.is-opening .envelope-flap,
   .letter-envelope.is-opening .envelope-paper { animation: none !important; }
 }
-.prize-card { max-height: calc(100vh - 52px); overflow: auto; }
+.prize-card { max-height: calc(100vh - 52px); max-height: calc(100dvh - max(18px, env(safe-area-inset-top, 0px)) - max(18px, env(safe-area-inset-bottom, 0px)) - 8px); overflow: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .prize-card, .prize-gift, .prize-reveal {

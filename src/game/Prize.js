@@ -4,7 +4,8 @@ import { WorldObject } from "./WorldObject.js";
 
 export class Prize extends WorldObject {
   constructor(props, game) {
-    super(props, game.worldContext);
+    // Lower rows sit in front of higher rows, regardless of spawn order.
+    super({ ...props, z: Math.floor(props.index / 4) }, game.worldContext);
     this.game = game;
     this.elements = game.elements;
     this.settings = game.settings;

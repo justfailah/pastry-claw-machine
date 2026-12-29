@@ -172,7 +172,7 @@ export class ClawMachineGame {
       down: {
         object: this.armJoint,
         moveKey: 'y',
-        target: () => this.armJoint.default.y,
+        target: () => this.machineTopHeight - MACHINE_BUFFER.y,
       },
     }
 
@@ -324,11 +324,11 @@ export class ClawMachineGame {
       (a, b) => distanceFromClawCenter(a) - distanceFromClawCenter(b),
     )
     const prize = sorted[0]
-    const magneticPastries = magnetic
-      ? sorted.filter(candidate => candidate instanceof Pastry)
+    const magneticTargets = magnetic
+      ? sorted.filter(candidate => candidate instanceof Pastry || candidate instanceof PowerUp)
       : []
-    // A magnet gathers nearby pastries even if a power-up is closer to the claw.
-    this.targets = magneticPastries.length ? magneticPastries.slice(0, 3) : [prize]
+    // Gather up to three nearby pastries or power-ups, keeping chilli a normal pickup.
+    this.targets = magneticTargets.length ? magneticTargets.slice(0, 3) : [prize]
 
     this.targets.forEach(item => {
       item.setClawPos({ x: claw.x, y: claw.y })
@@ -387,6 +387,7 @@ export class ClawMachineGame {
     this.armJoint.moveWith = [...this.targets]
     this.arm.moveWith = [...this.targets]
     this.targets.forEach(item => {
+      item.z = 6
       item.setRotateAngle()
       item.setAfter?.()
       item.el.classList.add('grabbed')
@@ -488,20 +489,23 @@ export class ClawMachineGame {
   }
 
   playIntro() {
+    const centerX = Math.round((this.machineWidth - this.armJoint.w) / 2)
+    const centerY = Math.round((MACHINE_BUFFER.y + this.machineTopHeight - MACHINE_BUFFER.y) / 2)
     this.armJoint.move({
       moveKey: 'y',
-      target: this.machineTopHeight - MACHINE_BUFFER.y,
+      target: centerY,
       moveTime: 50,
       next: () =>
         this.vertRail.resumeMove({
           moveKey: 'x',
-          target: MACHINE_BUFFER.x,
+          target: centerX,
           moveTime: 50,
           next: () => {
             Object.assign(this.armJoint.default, {
               y: this.machineTopHeight - MACHINE_BUFFER.y,
               x: MACHINE_BUFFER.x,
             })
+            // The intro position is centered, while drops return to the collection hole.
             this.vertRail.default.x = MACHINE_BUFFER.x
             this.activateControls()
           },
