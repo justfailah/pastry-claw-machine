@@ -2,6 +2,12 @@
 <script>
   import { sprite, POWER_UPS } from '../game/PowerUp.js'
   const powerUps = ['double', 'magnet', 'freeze']
+  const directionKeys = [
+    { x: 11, y: 1, angle: 0 },
+    { x: 1, y: 11, angle: 270 },
+    { x: 21, y: 11, angle: 90 },
+    { x: 11, y: 21, angle: 180 },
+  ]
 </script>
 
 <div class="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
@@ -11,8 +17,13 @@
     <ol class="play-guide" aria-label="How to play">
       <li>
         <svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
-          <path fill="#7043a3" d="M12 2h8v3h3v8h-3v3h-8v-3H9V5h3zM3 16h8v3h3v8h-3v3H3v-3H0v-8h3zM21 16h8v3h3v8h-3v3h-8v-3h-3v-8h3z"/>
-          <path fill="#fffaff" d="M14 11V7h-2l4-4 4 4h-2v4zM9 20v6l-5-3zM23 20v6l5-3z"/>
+          {#each directionKeys as key}
+            <g transform="translate({key.x} {key.y})">
+              <path fill="#7043a3" d="M2 0h6v2h2v6H8v2H2V8H0V2h2z"/>
+              <path fill="#a879d7" d="M2 1h6v1H2z"/>
+              <path fill="#fffaff" transform="rotate({key.angle} 5 5)" d="M4 8V5H2l3-3 3 3H6v3z"/>
+            </g>
+          {/each}
         </svg>
         <span><strong>Move</strong><small>Arrow keys or D-pad</small></span>
       </li>
