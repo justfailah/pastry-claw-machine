@@ -386,6 +386,17 @@ input, textarea, [contenteditable="true"] {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* The animated drop button needs its own WebKit gesture protection. */
+.control .drop-btn,
+.control .drop-btn::before,
+.control .drop-btn::after {
+  touch-action: none !important;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .cover {
   position: absolute;
   background-color: var(--machine-color);
