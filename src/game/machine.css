@@ -4,6 +4,18 @@
   box-sizing: border-box;
 }
 
+/* Apply gesture and callout rules to the entire game, including overlays. */
+html, body, #app, #app * {
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img, svg {
+  -webkit-user-drag: none;
+}
+
 body {
   padding: 0;
   margin: 0;
@@ -38,7 +50,7 @@ button, a, select {
 }
 
 /* Keep form entry and editing available. */
-input, textarea, [contenteditable="true"] {
+#app input, #app textarea, #app [contenteditable="true"], #app [contenteditable="true"] * {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
