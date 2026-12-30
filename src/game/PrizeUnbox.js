@@ -33,8 +33,9 @@ const REWARDS = [
     art: 'is-letter',
     // Edit these entries to write one page per array item.
     letter: [
-      'My love,\n\nThank you for being my favorite person. Every little moment with you means more than you know.',
-      'I can’t wait for all the memories we still have to make.\n\nYours, always ♥',
+      'My cowok,\n\nThank you for being my biggest blessing this year.\n\nEvery little moment with you means more than you know & I appreciate them with all my heart.',
+      'You’ve grown so much as a partner & an individual that I couldn’t be any more prouder.\n\nIt’s a privilege to not only watch you but to be by your side.',
+      'There’s still so much to learn about you & I can’t wait for all the memories we have yet to make.\n\nYours truly, manja ♥',
     ],
   },
   {

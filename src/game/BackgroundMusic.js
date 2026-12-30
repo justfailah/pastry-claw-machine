@@ -12,7 +12,6 @@ export class BackgroundMusic {
   play() {
     if (!this.audio.paused) return
     this.audio.play().then(() => this.removeInteractionFallback()).catch(() => {
-      // Browsers may require a user gesture before audible playback.
     })
   }
 
