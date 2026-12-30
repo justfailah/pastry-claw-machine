@@ -220,7 +220,7 @@
   height: 33px;
   filter: drop-shadow(2px 2px 0 #39224f);
 }
-.movie-ticket figcaption {
+.ticket-caption {
   margin-top: 6px;
   color: #fff0c7;
   font: 900 11px/1.2 "Courier New", monospace;

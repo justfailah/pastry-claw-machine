@@ -22,14 +22,14 @@
     <div class="prize-reveal" hidden>
       <div class="prize-reveal-art is-trophy" aria-hidden="true"></div>
       <figure class="trophy-photo">
-        <img src={couplePhoto} alt="A photo of us making a heart with our hands" />
+        <img src={couplePhoto} alt="Us making a heart with our hands" />
         <figcaption>You &amp; I <span class="trophy-heart" aria-label="heart">♥</span></figcaption>
       </figure>
       <figure class="movie-ticket">
         <div class="ticket-main">
           <div class="ticket-heading">★ Cinema Time ★</div>
           <div class="ticket-photo-wrap">
-            <img src={moviePhoto} alt="A photo of us together" />
+            <img src={moviePhoto} alt="Us together at the movies" />
           </div>
           <svg class="ticket-popcorn" viewBox="0 0 24 26" aria-hidden="true" shape-rendering="crispEdges">
             <path fill="#39224f" d="M3 7h2V4h4V2h5v2h4v2h3v4h2v3h-2l-3 12H6L3 13H1v-4h2z" />
@@ -38,7 +38,7 @@
             <path fill="#fffaff" d="M5 13h14l-3 10H8z" />
             <path fill="#bd4d80" d="M7 13h3l1 10H9zm6 0h3l-2 10h-2z" />
           </svg>
-          <figcaption>Movie date ♥</figcaption>
+          <div class="ticket-caption">Movie date ♥</div>
         </div>
         <div class="ticket-stub" aria-hidden="true"><strong>Ticket</strong><span>Admit two</span><small>NO. 002</small></div>
       </figure>

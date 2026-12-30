@@ -1,4 +1,4 @@
-<section class="camera-finale" role="dialog" aria-modal="true" aria-labelledby="camera-title" hidden>
+<div class="camera-finale" role="dialog" aria-modal="true" aria-labelledby="camera-title" hidden>
   <div class="camera-card">
     <p class="camera-eyebrow">CONGRATULATIONS YOU WON</p>
     <h2 id="camera-title">Final picture of 2026</h2>
@@ -39,4 +39,4 @@
     </label>
   </div>
   <div class="camera-flash" aria-hidden="true"></div>
-</section>
+</div>

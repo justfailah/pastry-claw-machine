@@ -122,7 +122,7 @@ export class PrizeUnbox {
     this.markers = new Map(
       REWARDS.map(reward => [
         reward.id,
-      root.querySelector(`.reward-marker[data-reward="${reward.id}"]`),
+        root.querySelector(`.reward-marker[data-reward="${reward.id}"]`),
       ]),
     )
 

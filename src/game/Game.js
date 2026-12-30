@@ -269,12 +269,12 @@ export class ClawMachineGame {
   }
 
   activatePowerUp(type) {
+    this.sounds.powerUp(type)
     this.activePowerUps.set(type, (this.powerPausedAt ?? performance.now()) + POWER_UPS[type].seconds * 1000)
     this.updatePowerClock()
     if (!this.powerClock && this.activePowerUps.size) {
       this.powerClock = setInterval(() => this.updatePowerClock(), 100)
     }
-    this.sounds.powerUp()
   }
 
   /** Expire each power-up relative to its own activation time. */
